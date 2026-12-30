@@ -7,6 +7,10 @@
 #[macro_use]
 extern crate objc;
 
+// With the same name, so that the code that pastes is the same on all systems
+#[cfg(target_os = "linux")]
+extern crate inputbotlinux as inputbot;
+
 mod app_lock;
 mod app_windows;
 mod clipboard;
@@ -17,6 +21,8 @@ mod db;
 mod deep_links;
 mod helpers;
 mod hotkeys;
+#[cfg(target_os = "linux")]
+mod linux;
 mod main_window;
 mod menu;
 mod metadata;
@@ -42,12 +48,19 @@ use services::settings_service::{load_all_settings, AppSettings};
 use services::translations::translations::Translations;
 
 fn main() {
+  #[cfg(target_os = "linux")]
+  linux::choose_windows();
   start_log::init();
   dotenv().ok();
 
   let context = tauri::generate_context!();
   let version = context.config().version.clone().unwrap_or_default();
   start_log::set_starting(&context.config().identifier, &version);
+  #[cfg(target_os = "linux")]
+  linux::init_portals(
+    &context.config().identifier,
+    context.config().product_name.as_deref().unwrap_or("PasteBar"),
+  );
 
   tauri::Builder::default()
     // Must be the first plugin
@@ -271,6 +284,10 @@ fn main() {
       app_commands::ask_osx_accessibility,
       app_commands::open_osx_accessibility_preferences,
       app_commands::check_osx_accessibility_preferences,
+      #[cfg(target_os = "linux")]
+      linux::get_paste_permission,
+      #[cfg(target_os = "linux")]
+      linux::ask_paste_permission,
       app_commands::open_path_or_app,
       app_commands::autostart,
       app_commands::is_autostart_enabled,

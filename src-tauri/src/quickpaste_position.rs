@@ -5,6 +5,7 @@
 //! are the same on every monitor. A monitor can be on any side of the main one, so
 //! coordinates can be negative.
 
+#[cfg(not(target_os = "linux"))]
 use mouse_position::mouse_position::Mouse;
 use tauri::{Runtime, WebviewWindow};
 
@@ -136,6 +137,36 @@ impl Target {
     })
   }
 
+  #[cfg(target_os = "linux")]
+  pub fn find<R: Runtime>(window: &WebviewWindow<R>) -> Result<Self, String> {
+    let cursor = window.cursor_position().map_err(|e| e.to_string())?;
+    let cursor = (cursor.x, cursor.y);
+
+    let monitors = window.available_monitors().map_err(|e| e.to_string())?;
+    let areas: Vec<Area> = monitors
+      .iter()
+      .map(|monitor| Area {
+        x: monitor.position().x as f64,
+        y: monitor.position().y as f64,
+        width: monitor.size().width as f64,
+        height: monitor.size().height as f64,
+      })
+      .collect();
+    let monitor = &monitors[find_area(cursor, &areas).ok_or("No monitor found")?];
+    let work_area = monitor.work_area();
+
+    Ok(Self {
+      cursor,
+      area: Area {
+        x: work_area.position.x as f64,
+        y: work_area.position.y as f64,
+        width: work_area.size.width as f64,
+        height: work_area.size.height as f64,
+      },
+      scale_factor: monitor.scale_factor(),
+    })
+  }
+
   #[cfg(target_os = "windows")]
   pub fn move_window<R: Runtime>(&self, window: &WebviewWindow<R>) -> Result<(), String> {
     let get_size = || {
@@ -166,6 +197,21 @@ impl Target {
     ))
   }
 
+  /// Wayland ignores it: only the desktop places windows there.
+  #[cfg(target_os = "linux")]
+  pub fn move_window<R: Runtime>(&self, window: &WebviewWindow<R>) -> Result<(), String> {
+    let size = window.outer_size().map_err(|e| e.to_string())?;
+    let (x, y) = position_near_cursor(
+      self.cursor,
+      self.area,
+      (size.width as f64, size.height as f64),
+      self.scale_factor,
+    );
+    window
+      .set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32))
+      .map_err(|e| e.to_string())
+  }
+
   #[cfg(target_os = "macos")]
   pub fn move_window<R: Runtime>(&self, window: &WebviewWindow<R>) -> Result<(), String> {
     let size = window
@@ -184,6 +230,7 @@ impl Target {
   }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn get_cursor() -> Result<(i32, i32), String> {
   match Mouse::get_mouse_position() {
     Mouse::Position { x, y } => Ok((x, y)),

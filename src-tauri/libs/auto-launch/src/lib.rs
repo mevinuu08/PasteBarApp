@@ -134,6 +134,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "linux")]
+pub use linux::exec_line;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]

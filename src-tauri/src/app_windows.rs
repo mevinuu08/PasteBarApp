@@ -180,6 +180,13 @@ pub fn remember_open_windows(app: &AppHandle) {
 pub fn open_window(window: &WebviewWindow) -> tauri::Result<()> {
   window.show()?;
   window.unminimize()?;
+  focus(window)
+}
+
+/// Linux desktops keep a window that opens by itself, also after a hotkey, behind the one in use.
+pub fn focus(window: &WebviewWindow) -> tauri::Result<()> {
+  #[cfg(target_os = "linux")]
+  crate::linux::spawn_focus(window);
   window.set_focus()
 }
 
@@ -235,7 +242,7 @@ fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     .title_bar_style(tauri::TitleBarStyle::Overlay)
     .hidden_title(true);
 
-  #[cfg(target_os = "windows")]
+  #[cfg(not(target_os = "macos"))]
   let window_builder = window_builder
     .decorations(false)
     .shadow(false)
@@ -254,7 +261,7 @@ fn create_history_window(app: &AppHandle) -> Result<WebviewWindow, String> {
       .map_err(|e| e.to_string())?;
   }
 
-  #[cfg(target_os = "windows")]
+  #[cfg(not(target_os = "macos"))]
   let _ = window.set_decorations(false);
 
   let app_handle = app.clone();

@@ -5,6 +5,8 @@
 
 pub mod keys;
 mod layout;
+#[cfg(target_os = "linux")]
+mod portal;
 mod registry;
 
 use std::sync::Mutex;
@@ -34,6 +36,9 @@ pub enum Problem {
   NeedsModifier,
   Reserved,
   NotSaved,
+  /// The user said no in the dialog of the desktop
+  #[cfg(target_os = "linux")]
+  Refused,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -46,10 +51,27 @@ pub struct HotkeyStatus {
 
 struct PluginBackend {
   app: AppHandle,
+  #[cfg(target_os = "linux")]
+  portal: Option<portal::Portal>,
+}
+
+impl PluginBackend {
+  fn new(app: &AppHandle) -> Self {
+    Self {
+      app: app.clone(),
+      #[cfg(target_os = "linux")]
+      portal: portal::is_needed().then(|| portal::Portal::new(app.clone())),
+    }
+  }
 }
 
 impl HotkeyBackend for PluginBackend {
   fn register(&mut self, action: HotkeyAction, shortcut: Shortcut) -> Result<(), Problem> {
+    #[cfg(target_os = "linux")]
+    if let Some(portal) = &mut self.portal {
+      return portal.register(action, shortcut);
+    }
+
     self
       .app
       .global_shortcut()
@@ -72,6 +94,12 @@ impl HotkeyBackend for PluginBackend {
   }
 
   fn unregister(&mut self, shortcut: Shortcut) {
+    #[cfg(target_os = "linux")]
+    if let Some(portal) = &mut self.portal {
+      portal.unregister(shortcut);
+      return;
+    }
+
     if let Err(e) = self.app.global_shortcut().unregister(shortcut) {
       eprintln!("Failed to release the hotkey {}: {}", shortcut, e);
     }
@@ -174,7 +202,7 @@ pub fn has_quick_paste_hotkey(app: &AppHandle) -> bool {
 pub fn init(app: &AppHandle) {
   let saved = read_saved(app);
   let mut state = State {
-    registry: Registry::new(PluginBackend { app: app.clone() }),
+    registry: Registry::new(PluginBackend::new(app)),
     problems: Vec::new(),
     recording: None,
   };

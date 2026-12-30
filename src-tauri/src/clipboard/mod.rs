@@ -360,6 +360,8 @@ where
   /// The sequence number of content that could not be read, and the apps seen with it
   #[cfg(target_os = "windows")]
   unread_content: Option<(Option<std::num::NonZeroU32>, Vec<String>)>,
+  #[cfg(target_os = "linux")]
+  secret_copies: crate::linux::SecretCopies,
 }
 
 impl<R> ClipboardMonitor<R>
@@ -379,6 +381,8 @@ where
       last_sequence_number: None,
       #[cfg(target_os = "windows")]
       unread_content: None,
+      #[cfg(target_os = "linux")]
+      secret_copies: Default::default(),
     }
   }
 
@@ -478,6 +482,11 @@ where
 
       (source, content)
     };
+
+    #[cfg(target_os = "linux")]
+    if self.secret_copies.is_secret() {
+      return CallbackResult::Next;
+    }
 
     #[cfg(not(target_os = "windows"))]
     let (source, content) = {
@@ -928,9 +937,9 @@ fn decode_image(
   }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(not(target_os = "windows"))]
 fn get_image_safe() -> Result<ImageData<'static>, String> {
-  // For macos platforms, use arboard
+  // For macos and linux platforms, use arboard
   let mut clipboard = Clipboard::new().map_err(|e| e.to_string())?;
   let image_data = clipboard.get_image().map_err(|e| e.to_string())?;
   Ok(image_data)

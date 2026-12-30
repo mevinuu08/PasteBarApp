@@ -64,7 +64,7 @@ fn size_if_normal(window: &WebviewWindow) -> tauri::Result<Option<LogicalSize<f6
   Ok(Some(size))
 }
 
-/// PasteBar has no menu bar on Windows.
+/// PasteBar has no menu bar on Windows and Linux.
 #[cfg(target_os = "macos")]
 pub fn set_menu(app: &App) -> tauri::Result<()> {
   use tauri::menu::{MenuBuilder, SubmenuBuilder};
@@ -98,7 +98,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
     .title_bar_style(tauri::TitleBarStyle::Overlay)
     .hidden_title(true);
 
-  #[cfg(target_os = "windows")]
+  #[cfg(not(target_os = "macos"))]
   let window_builder = window_builder
     .decorations(false)
     .shadow(false)
@@ -108,7 +108,7 @@ pub fn create(app: &App) -> tauri::Result<()> {
 
   window.set_title("PasteBar")?;
 
-  #[cfg(target_os = "windows")]
+  #[cfg(not(target_os = "macos"))]
   window.set_decorations(false)?;
 
   #[cfg(target_os = "macos")]

@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+GenericName=Clipboard Manager
+{{#if comment}}
+Comment={{comment}}
+{{/if}}
+Exec={{exec}} %U
+Icon={{icon}}
+Categories=Utility;
+Keywords=clipboard;paste;copy;history;snippets;
+{{#if mime_type}}
+MimeType={{mime_type}}
+{{/if}}
+StartupWMClass={{exec}}
+StartupNotify=true
+Terminal=false

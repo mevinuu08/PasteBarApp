@@ -50,6 +50,10 @@ const OPT_OUT_KEY = 'plausible_ignore'
  * turn statistics on again.
  */
 export function isAnalyticsAllowed(savedValue: boolean | null | undefined): boolean {
+  // Unofficial builds must not count in the statistics of PasteBar
+  if (import.meta.env.VITE_DISABLE_ANALYTICS) {
+    return false
+  }
   try {
     return savedValue !== false && localStorage.getItem(OPT_OUT_KEY) !== 'true'
   } catch {

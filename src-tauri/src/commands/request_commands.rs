@@ -14,7 +14,11 @@ pub async fn run_web_scraping(request: HttpScraping) -> Result<ContentScraping, 
 #[cfg(debug_assertions)]
 const ERROR_REPORT_URL: &str = "http://localhost:8788/api/error-report";
 #[cfg(not(debug_assertions))]
-const ERROR_REPORT_URL: &str = "https://contact.pastebar.app/api/error-report";
+const ERROR_REPORT_URL: &str = match option_env!("ERROR_REPORT_URL") {
+  // Reports of an unofficial build must not go to the makers of PasteBar
+  Some(url) => url,
+  None => "https://contact.pastebar.app/api/error-report",
+};
 
 #[derive(serde::Deserialize)]
 struct ErrorReportResponse {

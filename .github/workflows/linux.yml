@@ -1,0 +1,126 @@
+name: Linux packages
+
+# Unofficial test packages: another name and data folder (tauri.test.conf.json), no updater, no
+# statistics, and no contact with the servers of PasteBar.
+on:
+  push:
+    branches: [linux/packages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu with WebKitGTK 4.1, so that the packages also run on newer ones
+          - name: x64
+            os: ubuntu-22.04
+          - name: arm64
+            os: ubuntu-22.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      VITE_DISABLE_ANALYTICS: 'true'
+      VITE_CONTACT_SERVER_URL: 'https://unofficial-build.invalid'
+      ERROR_REPORT_URL: 'https://unofficial-build.invalid'
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev \
+            libsqlite3-dev libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev libxdo-dev patchelf xdg-utils file
+
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # package-lock.json pins two public GitHub packages with git+ssh URLs,
+      # and runners have no SSH key.
+      - name: Fetch public GitHub packages over HTTPS
+        run: |
+          git config --global --add url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build
+        run: npx tauri build --config src-tauri/tauri.test.conf.json --bundles deb,appimage
+
+      - name: No contact with the servers of PasteBar
+        run: "! grep -a -o 'https://[a-z]*.pastebar.app/api[a-z/-]*' src-tauri/target/release/PasteBarTest"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PasteBarTest-linux-${{ matrix.name }}
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+      # Also links and runs it, which the build does not
+      - name: cargo test
+        working-directory: src-tauri
+        run: |
+          cargo test --locked
+          cargo test --locked --manifest-path libs/inputbotlinux/Cargo.toml
+          cargo test --locked --manifest-path libs/auto-launch/Cargo.toml
+
+  try:
+    name: try ${{ matrix.name }}
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x64
+            os: ubuntu-24.04
+          - name: arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: PasteBarTest-linux-${{ matrix.name }}
+          path: package
+
+      - name: Install it in a clean Ubuntu 26.04 and paste with it
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w ubuntu:26.04 \
+            bash -c 'scripts/try-linux-package.sh package/deb/*.deb shots'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.name }}
+          path: shots
+          retention-days: 14

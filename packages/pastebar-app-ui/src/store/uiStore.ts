@@ -78,6 +78,7 @@ export interface UIStoreState {
   resetFontSize: () => void
   isScrolling: boolean
   setIsScrolling: (isScrolling: boolean) => void
+  /** Also on Linux, which looks and works the same. `isLinux` tells them apart. */
   isWindows: boolean
   isMacOSX: boolean
   isLinux: boolean
@@ -171,13 +172,15 @@ export const uiStore = createStore<UIStoreState>()(
         }))
       },
       setOSType: (osType: string) => {
-        if (osType === 'windows') {
+        // Linux has the same keys as Windows (Ctrl, not Command), and the same frame around the windows
+        const isLikeWindows = osType === 'windows' || osType === 'linux'
+        if (isLikeWindows) {
           isWindowsOS.value = true
         }
         set(() => ({
-          isWindows: osType === 'windows',
+          isWindows: isLikeWindows,
           isMacOSX: osType === 'macos',
-          isLinux: osType === 'Linux',
+          isLinux: osType === 'linux',
         }))
       },
       getDefaultPanelWidth: () => {

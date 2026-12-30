@@ -5,6 +5,7 @@ export type HotkeyAction = 'toggleWindows' | 'quickPaste'
 
 export type HotkeyProblem =
   | 'unavailable'
+  | 'refused'
   | 'usedByOtherHotkey'
   | 'unreadable'
   | 'unsupportedKey'
@@ -73,6 +74,13 @@ export function getHotkeyProblemText(t: TFunction, problem: HotkeyProblem) {
   switch (problem) {
     case 'unavailable':
       return t('Another app or the system already uses this hotkey.', { ns: 'settings2' })
+    case 'refused':
+      return t(
+        'Your desktop did not allow this hotkey. Set it again to be asked again.',
+        {
+          ns: 'settings2',
+        }
+      )
     case 'usedByOtherHotkey':
       return t('PasteBar already uses this hotkey.', { ns: 'settings2' })
     case 'unreadable':

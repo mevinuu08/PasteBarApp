@@ -142,6 +142,7 @@ export default function UserPreferences() {
     isSwapPanels,
     returnRoute,
     isWindows,
+    isLinux,
     isMacOSX,
   } = useAtomValue(uiStoreAtom)
 
@@ -345,7 +346,7 @@ export default function UserPreferences() {
                   </Card>
                 </Box>
 
-                {isWindows && (
+                {isWindows && !isLinux && (
                   <Box className="animate-in fade-in max-w-xl mt-4">
                     <Card data-setting="Tray Icon Behavior on Windows">
                       <CardHeader className="pb-2">

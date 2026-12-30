@@ -47,6 +47,7 @@ import {
   listenToAudioPlayerEvents,
   listenToSettingsStoreEvents,
   listenToSignalStoreEvents,
+  openLinuxPastePermissionModal,
   openOnBoardingTourName,
   openOSXSystemPermissionsModal,
   readOptions,
@@ -483,6 +484,12 @@ function App() {
       }
     })
 
+    const listenToLinuxPermissionUnlisten = listen('linux-paste-permission', () => {
+      if (appWindow.label === 'main') {
+        openLinuxPastePermissionModal.value = true
+      }
+    })
+
     const listenToSettingUnlisten = listen('setting:update', e => {
       const { name, value_bool } = e.payload as {
         name: string
@@ -586,6 +593,10 @@ function App() {
       })
 
       listenToOSXPermissionUnlisten.then(unlisten => {
+        unlisten()
+      })
+
+      listenToLinuxPermissionUnlisten.then(unlisten => {
         unlisten()
       })
 

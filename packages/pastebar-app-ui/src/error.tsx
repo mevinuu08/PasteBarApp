@@ -114,11 +114,11 @@ export const AppErrorPage = ({ reset, error }: { reset: () => void; error: unkno
 
   const isDark = themeDark()
 
-  const { isMacOSX, isWindows } = useAtomValue(uiStoreAtom)
+  const { isMacOSX, isWindows, isLinux } = useAtomValue(uiStoreAtom)
 
   const [showThankYou, setShowThankYou] = useState(false)
 
-  const appOs = isMacOSX ? 'macos' : isWindows ? 'windows' : 'unknown'
+  const appOs = isMacOSX ? 'macos' : isLinux ? 'linux' : isWindows ? 'windows' : 'unknown'
 
   const appOSandVersion = `appVersion=${APP_VERSION}&appOs=${appOs}`
 

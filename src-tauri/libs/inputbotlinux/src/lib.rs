@@ -13,6 +13,7 @@
 
 mod keys;
 mod portal;
+mod terminal;
 mod x11;
 
 use std::path::PathBuf;
@@ -103,7 +104,7 @@ pub enum KeybdKey {
 }
 
 impl KeybdKey {
-  /// Presses Ctrl+V.
+  /// Presses Ctrl+V, or Ctrl+Shift+V in a terminal.
   pub fn press_paste(self) {
     log_error(try_paste());
   }
@@ -118,7 +119,15 @@ impl KeybdKey {
 }
 
 pub fn try_paste() -> Result<(), Error> {
-  press(&[keys::CONTROL, keys::V])
+  press(paste_keys(terminal::has_focus()))
+}
+
+fn paste_keys(is_terminal: bool) -> &'static [keys::Key] {
+  if is_terminal {
+    &[keys::CONTROL, keys::SHIFT, keys::V]
+  } else {
+    &[keys::CONTROL, keys::V]
+  }
 }
 
 /// Presses the keys one after the other, and releases them in the opposite order.
@@ -149,6 +158,12 @@ mod tests {
   #[test]
   fn x11_uses_xtest() {
     assert_eq!(choose_backend(false, true), Some(Backend::XTest));
+  }
+
+  #[test]
+  fn terminals_paste_with_shift() {
+    assert_eq!(paste_keys(false), [keys::CONTROL, keys::V]);
+    assert_eq!(paste_keys(true), [keys::CONTROL, keys::SHIFT, keys::V]);
   }
 
   #[test]

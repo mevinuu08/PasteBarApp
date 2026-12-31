@@ -33,7 +33,7 @@ jobs:
       VITE_CONTACT_SERVER_URL: 'https://unofficial-build.invalid'
       ERROR_REPORT_URL: 'https://unofficial-build.invalid'
       APPIMAGE_EXTRACT_AND_RUN: '1'
-      TEST_VERSION: test3
+      TEST_VERSION: test4
     steps:
       - uses: actions/checkout@v4
         with:

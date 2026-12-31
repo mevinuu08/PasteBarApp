@@ -155,6 +155,13 @@ export default function ModalLinuxPastePermission({ open, onClose }: Props) {
                 {howToAllow}
               </Text>
             )}
+            {step === 'asking' && (
+              <Text className="text-sm leading-relaxed text-center mt-3">
+                {t('If you do not see it, look for it among your open windows.', {
+                  ns: 'common2',
+                })}
+              </Text>
+            )}
           </div>
         </Modal.Content>
         <Modal.Footer className="!pt-0 !pb-5">

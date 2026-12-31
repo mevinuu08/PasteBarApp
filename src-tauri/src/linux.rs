@@ -30,7 +30,9 @@ use crate::services::translations::translations::Translations;
 const SHOW_TIME: Duration = Duration::from_secs(2);
 /// In units of 4 bytes, as X11 counts. More than any password.
 const MAX_ANSWER_SIZE: u32 = 64 * 1024;
-const CLIPBOARD_ANSWER_TIME: Duration = Duration::from_millis(500);
+/// Longer than arboard waits for the text (4 seconds). Otherwise a slow app could give its password after
+/// PasteBar has stopped waiting for the mark.
+const CLIPBOARD_ANSWER_TIME: Duration = Duration::from_secs(5);
 const FOCUS_CHECK_INTERVAL: Duration = Duration::from_millis(40);
 
 /// On Wayland, PasteBar runs as an X11 app through Xwayland, if that is there. Wayland on GNOME gives the
@@ -199,16 +201,24 @@ pub struct SecretCopies {
 }
 
 impl SecretCopies {
-  /// Must be asked about every copy.
+  /// Must be asked about every copy, before it is read.
   pub fn is_secret(&mut self) -> bool {
+    self.ask(read_clipboard_text)
+  }
+
+  /// Must be asked again about the text that was read. The clipboard can change after the first question: it is
+  /// empty for a moment when the app that copied is closed, before GNOME offers the text again.
+  pub fn is_secret_text(&mut self, text: &str) -> bool {
+    self.ask(|| Some(text.as_bytes().to_vec()))
+  }
+
+  fn ask(&mut self, read_text: impl Fn() -> Option<Vec<u8>>) -> bool {
     match read_clipboard_as(SECRET_MARK) {
-      Ok(mark) => self.check(
-        mark.is_some_and(|mark| mark == b"secret"),
-        read_clipboard_text,
-      ),
+      Ok(mark) => self.check(mark.is_some_and(|mark| mark == b"secret"), read_text),
       Err(e) => {
-        eprintln!("Failed to ask whether the copy is secret: {}", e);
-        false
+        // Rather a missing copy than a password in the history
+        eprintln!("Failed to ask whether the copy is secret, so it is not kept: {}", e);
+        true
       }
     }
   }
@@ -237,7 +247,7 @@ fn read_clipboard_text() -> Option<Vec<u8>> {
     .filter(|text| !text.is_empty())
 }
 
-/// None when the app that copied does not offer this type, or does not answer.
+/// None when the app that copied does not offer this type. An error when it does not answer.
 fn read_clipboard_as(name: &str) -> Result<Option<Vec<u8>>, Box<dyn std::error::Error>> {
   let (connection, screen) = x11rb::connect(None)?;
   let root = connection.setup().roots[screen].root;
@@ -276,7 +286,7 @@ fn read_clipboard_as(name: &str) -> Result<Option<Vec<u8>>, Box<dyn std::error::
       None => std::thread::sleep(Duration::from_millis(5)),
     }
   }
-  Ok(None)
+  Err("the app that copied does not answer".into())
 }
 
 /// The user said "no", or closed the question. PasteBar asks again after its next start.

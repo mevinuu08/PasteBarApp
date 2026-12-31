@@ -9,13 +9,16 @@ use std::sync::mpsc::sync_channel;
 use std::thread;
 use std::time::Duration;
 
-use ashpd::zbus::{self, connection::Builder, zvariant::OwnedObjectPath, Connection, Message};
+use ashpd::zbus::zvariant::{OwnedObjectPath, OwnedValue};
+use ashpd::zbus::{self, connection::Builder, Connection, Message};
+use tokio::task::JoinSet;
 use tokio::time::timeout;
 
 /// It normally takes 50 ms. A large window can have thousands of parts, and the paste must not wait for them.
 const SEARCH_TIME: Duration = Duration::from_millis(300);
-/// For an app that hangs
-const APP_TIME: Duration = Duration::from_millis(60);
+
+/// Chrome, and the apps made with it. They have no part that is a terminal, but often thousands of others.
+const TOOLKIT_WITHOUT_TERMINALS: &str = "Chromium";
 
 // AT-SPI
 const ROLE_TERMINAL: u32 = 60;
@@ -65,35 +68,61 @@ async fn is_terminal_in_front() -> zbus::Result<bool> {
     "org.a11y.atspi.Registry".to_string(),
     OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?,
   );
+  // All at once, because an app can hang. And more than one can say that it is in front: Chrome does it all
+  // the time.
+  let mut searches = JoinSet::new();
   for app in children(&bus, &root).await? {
-    if let Ok(Ok(Some(window))) = timeout(APP_TIME, active_window(&bus, &app)).await {
-      return has_focused_terminal(&bus, window).await;
+    let bus = bus.clone();
+    searches.spawn(async move { has_focused_terminal(&bus, &app).await.unwrap_or(false) });
+  }
+  while let Some(is_terminal) = searches.join_next().await {
+    if is_terminal.unwrap_or(false) {
+      return Ok(true);
     }
   }
   Ok(false)
 }
 
-async fn active_window(bus: &Connection, app: &Part) -> zbus::Result<Option<Part>> {
+/// In a window that is in front
+async fn has_focused_terminal(bus: &Connection, app: &Part) -> zbus::Result<bool> {
+  let mut parts = Vec::new();
   for window in children(bus, app).await? {
-    if has_state(bus, &window, STATE_ACTIVE).await? {
-      return Ok(Some(window));
+    if has_state(bus, &window, STATE_ACTIVE).await.unwrap_or(false) {
+      parts.push(window);
     }
   }
-  Ok(None)
-}
-
-async fn has_focused_terminal(bus: &Connection, window: Part) -> zbus::Result<bool> {
-  let mut parts = vec![window];
+  if parts.is_empty()
+    || toolkit(bus, app)
+      .await
+      .is_ok_and(|name| name == TOOLKIT_WITHOUT_TERMINALS)
+  {
+    return Ok(false);
+  }
   while let Some(part) = parts.pop() {
     // Parts can disappear meanwhile
     if role(bus, &part).await.unwrap_or(0) == ROLE_TERMINAL
-      && has_state(bus, &part, STATE_FOCUSED).await?
+      && has_state(bus, &part, STATE_FOCUSED).await.unwrap_or(false)
     {
       return Ok(true);
     }
     parts.extend(children(bus, &part).await.unwrap_or_default());
   }
   Ok(false)
+}
+
+async fn toolkit(bus: &Connection, (app, path): &Part) -> zbus::Result<String> {
+  let property = ("org.a11y.atspi.Application", "ToolkitName");
+  let answer = bus
+    .call_method(
+      Some(app.as_str()),
+      path,
+      Some("org.freedesktop.DBus.Properties"),
+      "Get",
+      &property,
+    )
+    .await?;
+  let name: OwnedValue = answer.body().deserialize()?;
+  Ok(name.try_into()?)
 }
 
 async fn role(bus: &Connection, part: &Part) -> zbus::Result<u32> {

@@ -491,6 +491,12 @@ where
     #[cfg(not(target_os = "windows"))]
     let (source, content) = {
       let text = self.read_text();
+      #[cfg(target_os = "linux")]
+      if let Some(ClipboardContent::Text(text)) = &text {
+        if self.secret_copies.is_secret_text(text) {
+          return CallbackResult::Next;
+        }
+      }
       // Before the image, which can take a while to read
       let source = ClipboardSource::new(get_active_app_name());
       (source, text.unwrap_or_else(|| self.read_image()))

@@ -130,10 +130,13 @@ default = ["custom-protocol"]
 # DO NOT remove this
 custom-protocol = ["tauri/custom-protocol"]
 
+[patch.crates-io]
 # One line is changed, so that clicks work while the tray icon is behind the arrow of the taskbar.
 # See get_tray_rect in src/platform_impl/windows/mod.rs
-[patch.crates-io]
 tray-icon = { path = "libs/tray-icon" }
+# arboard 3.7.0 with the change of https://github.com/1Password/arboard/pull/261, only for Linux: Chrome 159
+# and newer get the text too. Can go when a version of arboard has it.
+arboard = { path = "libs/arboard" }
 
 [profile.release]
 # panic = "abort" # Strip expensive panic clean-up logic

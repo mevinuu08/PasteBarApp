@@ -33,6 +33,7 @@ jobs:
       VITE_CONTACT_SERVER_URL: 'https://unofficial-build.invalid'
       ERROR_REPORT_URL: 'https://unofficial-build.invalid'
       APPIMAGE_EXTRACT_AND_RUN: '1'
+      TEST_VERSION: test2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +73,9 @@ jobs:
 
       - name: No contact with the servers of PasteBar
         run: "! grep -a -o 'https://[a-z]*.pastebar.app/api[a-z/-]*' src-tauri/target/release/PasteBarTest"
+
+      - name: Give the packages the number of this test version
+        run: scripts/number-linux-packages.sh src-tauri/target/release/bundle "$TEST_VERSION"
 
       - uses: actions/upload-artifact@v4
         with:

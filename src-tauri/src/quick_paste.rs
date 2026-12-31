@@ -240,6 +240,20 @@ pub async fn quickpaste_hide_paste_close(
     return Ok(());
   }
 
+  // The same on Linux
+  #[cfg(target_os = "linux")]
+  if !crate::linux::is_paste_allowed() {
+    let copy_result = clipboard_commands::copy_history_item(app_handle.clone(), history_id);
+    if copy_result != "ok" {
+      eprintln!("Failed to copy history item: {}", copy_result);
+    }
+    window
+      .destroy()
+      .map_err(|e| format!("Failed to close window: {}", e))?;
+    crate::commands::app_commands::can_press_keys(&app_handle);
+    return Ok(());
+  }
+
   // Hide the window
   window
     .hide()
@@ -636,7 +650,7 @@ async fn show(app_handle: &AppHandle, title: &str, is_replacement: bool) -> Resu
   }
 
   quickpaste_window.show().map_err(|e| e.to_string())?;
-  quickpaste_window.set_focus().map_err(|e| e.to_string())?;
+  app_windows::focus(&quickpaste_window).map_err(|e| e.to_string())?;
 
   Ok(())
 }

@@ -89,12 +89,12 @@ fn log_path(identifier: &str) -> Option<PathBuf> {
   } else {
     dirs::data_local_dir()?.join(identifier).join("logs")
   };
-  create_dir_all(&dir).ok()?;
   Some(dir.join("pastebar.log"))
 }
 
 fn write_line(line: &str) {
   let file: Option<File> = get_path()
+    .filter(|path| path.parent().map_or(false, |dir| create_dir_all(dir).is_ok()))
     .and_then(|path| OpenOptions::new().create(true).append(true).open(path).ok());
   if let Some(mut file) = file {
     let time = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");

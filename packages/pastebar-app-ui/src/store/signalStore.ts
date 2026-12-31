@@ -37,6 +37,7 @@ export const openProtectedContentModal = signal(false)
 export const pendingProtectedCollectionId = signal<string | null>(null)
 export const onBoardingTourSingleElements = signal<string | string[] | null>(null)
 export const openOSXSystemPermissionsModal = signal(false)
+export const openLinuxPastePermissionModal = signal(false)
 export const actionNameForConfirmModal = signal<string | null>(null)
 export const actionTypeForConfirmModal = signal<ActionType | null>(null)
 export const actionTypeConfirmed = signal<ActionType | null>(null)
@@ -221,6 +222,7 @@ export const isAnyModalOpen = computed(
     isAnnouncementOpen.value ||
     openContactUsFormModal.value ||
     openOSXSystemPermissionsModal.value ||
+    openLinuxPastePermissionModal.value ||
     showInvalidTrackWarningAddSong.value ||
     // Confirmation dialogs
     showHistoryDeleteConfirmationId.value !== null ||

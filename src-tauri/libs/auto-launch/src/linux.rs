@@ -35,21 +35,21 @@ impl AutoLaunch {
             Type=Application\n\
             Version=1.0\n\
             Name={}\n\
-            Comment={}startup script\n\
-            Exec={} {}\n\
+            Comment={} startup script\n\
+            Exec={}\n\
             StartupNotify=false\n\
             Terminal=false",
             self.app_name,
             self.app_name,
-            self.app_path,
-            self.args.join(" ")
+            exec_line(&self.app_path, &self.args)
         );
 
         let dir = get_dir();
         if !dir.exists() {
-            fs::create_dir(&dir)?;
+            // A new user has no `~/.config` yet
+            fs::create_dir_all(&dir)?;
         }
-        fs::File::create(self.get_file())?.write(data.as_bytes())?;
+        fs::File::create(self.get_file())?.write_all(data.as_bytes())?;
         Ok(())
     }
 
@@ -77,7 +77,41 @@ impl AutoLaunch {
     }
 }
 
+/// The `Exec` of a desktop entry. The path is quoted, because a folder can have a space in its name.
+pub fn exec_line(app_path: &str, args: &[String]) -> String {
+    let mut path = String::new();
+    for c in app_path.chars() {
+        match c {
+            '"' | '`' | '$' => path.extend(['\\', '\\', c]),
+            '\\' => path.push_str(r"\\\\"),
+            '%' => path.push_str("%%"),
+            _ => path.push(c),
+        }
+    }
+    let mut line = format!("\"{path}\"");
+    for arg in args {
+        line.push(' ');
+        line.push_str(arg);
+    }
+    line
+}
+
 /// Get the autostart dir
 fn get_dir() -> PathBuf {
     dirs::home_dir().unwrap().join(".config").join("autostart")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::exec_line;
+
+    #[test]
+    fn the_path_can_have_spaces_and_special_characters() {
+        assert_eq!(exec_line("/usr/bin/pastebar", &[]), r#""/usr/bin/pastebar""#);
+        assert_eq!(
+            exec_line("/home/a b/100%.AppImage", &["--hidden".into()]),
+            r#""/home/a b/100%%.AppImage" --hidden"#
+        );
+        assert_eq!(exec_line("/a$b", &[]), r#""/a\\$b""#);
+    }
 }

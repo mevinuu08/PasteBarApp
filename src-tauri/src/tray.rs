@@ -197,6 +197,15 @@ fn close_menu(app: &AppHandle) {
   MENU_STATE.lock().unwrap().current = None;
 }
 
+/// The desktop shows the menu, and changes it while it is open. PasteBar does not get to know that.
+#[cfg(target_os = "linux")]
+fn is_menu_open() -> bool {
+  false
+}
+
+#[cfg(target_os = "linux")]
+fn close_menu(_app: &AppHandle) {}
+
 fn build_menu(app: &AppHandle, entries: &[MenuEntry]) -> tauri::Result<Menu<Wry>> {
   let items = build_items(app, entries)?;
   let items: Vec<&dyn IsMenuItem<Wry>> = items.iter().map(|item| item.as_ref()).collect();
@@ -236,7 +245,8 @@ fn build_items(
 }
 
 fn default_icon() -> tauri::Result<Image<'static>> {
-  if cfg!(target_os = "windows") {
+  // Only macOS changes the color of an icon to that of its menu bar
+  if cfg!(not(target_os = "macos")) {
     Image::from_bytes(include_bytes!("../icons/tray128x128-color.png"))
   } else {
     Image::from_bytes(include_bytes!("../icons/tray128x128.png"))
@@ -244,7 +254,8 @@ fn default_icon() -> tauri::Result<Image<'static>> {
 }
 
 fn notification_icon(is_dark: bool) -> tauri::Result<Image<'static>> {
-  if cfg!(target_os = "windows") && is_dark {
+  // The bar of GNOME is dark, also in light mode
+  if (cfg!(target_os = "windows") && is_dark) || cfg!(target_os = "linux") {
     Image::from_bytes(include_bytes!(
       "../icons/tray128x128-white-notification.png"
     ))

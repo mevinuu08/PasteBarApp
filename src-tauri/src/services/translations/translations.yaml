@@ -1,5 +1,6 @@
 en:
   quick_paste_copied_only: "PasteBar could not switch back to the previous app. The item was copied, so you can paste it with ⌘V."
+  linux_copied_only: "Copied. Press Ctrl+V to paste it."
   quick_paste_failed: "PasteBar could not paste or copy the item. Please try again."
   add_first_item_here: Add First Item Here
   disable_history_capture: Disable History Capture
@@ -19,6 +20,7 @@ en:
 
 de:
   quick_paste_copied_only: "PasteBar konnte nicht zur vorherigen App zurückkehren. Das Element wurde kopiert und kann mit ⌘V eingefügt werden."
+  linux_copied_only: "Kopiert. Mit Strg+V einfügen."
   quick_paste_failed: "PasteBar konnte das Element weder einfügen noch kopieren. Bitte versuchen Sie es erneut."
   add_first_item_here: Menü hier hinzufügen
   disable_history_capture: Zwischenablageerfassung deaktivieren
@@ -38,6 +40,7 @@ de:
 
 esES:
   quick_paste_copied_only: "PasteBar no pudo volver a la aplicación anterior. El elemento se copió y puedes pegarlo con ⌘V."
+  linux_copied_only: "Copiado. Pulsa Ctrl+V para pegarlo."
   quick_paste_failed: "PasteBar no pudo pegar ni copiar el elemento. Inténtalo de nuevo."
   add_first_item_here: Añadir menú aquí
   disable_history_capture: Desactivar captura del portapapeles
@@ -57,6 +60,7 @@ esES:
 
 fr:
   quick_paste_copied_only: "PasteBar n'a pas pu revenir à l'application précédente. L'élément a été copié, vous pouvez le coller avec ⌘V."
+  linux_copied_only: "Copié. Appuyez sur Ctrl+V pour coller."
   quick_paste_failed: "PasteBar n'a pas pu coller ni copier l'élément. Veuillez réessayer."
   add_first_item_here: Ajouter menu ici
   disable_history_capture: Désactiver capture du presse-papiers
@@ -76,6 +80,7 @@ fr:
 
 it:
   quick_paste_copied_only: "PasteBar non è riuscito a tornare all'app precedente. L'elemento è stato copiato e puoi incollarlo con ⌘V."
+  linux_copied_only: "Copiato. Premi Ctrl+V per incollarlo."
   quick_paste_failed: "PasteBar non è riuscito a incollare né a copiare l'elemento. Riprova."
   add_first_item_here: Aggiungi primo elemento
   disable_history_capture: Disattiva cronologia
@@ -95,6 +100,7 @@ it:
 
 uk:
   quick_paste_copied_only: "PasteBar не зміг повернутися до попередньої програми. Елемент скопійовано, його можна вставити за допомогою ⌘V."
+  linux_copied_only: "Скопійовано. Натисніть Ctrl+V, щоб вставити."
   quick_paste_failed: "PasteBar не зміг вставити або скопіювати елемент. Спробуйте ще раз."
   add_first_item_here: Додати сюди меню
   disable_history_capture: Вимкнути захоплення буфера
@@ -114,6 +120,7 @@ uk:
 
 ru:
   quick_paste_copied_only: "PasteBar не смог вернуться в предыдущее приложение. Элемент скопирован, его можно вставить с помощью ⌘V."
+  linux_copied_only: "Скопировано. Нажмите Ctrl+V, чтобы вставить."
   quick_paste_failed: "PasteBar не смог вставить или скопировать элемент. Попробуйте ещё раз."
   add_first_item_here: Добавить сюда меню
   disable_history_capture: Отключить захват буфера
@@ -133,6 +140,7 @@ ru:
 
 zhCN:
   quick_paste_copied_only: "PasteBar 无法切换回之前的应用。该项目已复制，您可以按 ⌘V 粘贴。"
+  linux_copied_only: "已复制。请按 Ctrl+V 粘贴。"
   quick_paste_failed: "PasteBar 无法粘贴或复制该项目，请重试。"
   add_first_item_here: 在此添加第一个项目
   disable_history_capture: 禁用历史记录捕获
@@ -152,6 +160,7 @@ zhCN:
 
 tr:
   quick_paste_copied_only: "PasteBar önceki uygulamaya dönemedi. Öğe kopyalandı, ⌘V ile yapıştırabilirsiniz."
+  linux_copied_only: "Kopyalandı. Yapıştırmak için Ctrl+V tuşlarına basın."
   quick_paste_failed: "PasteBar öğeyi yapıştıramadı veya kopyalayamadı. Lütfen tekrar deneyin."
   add_first_item_here: İlk Öğeyi Buraya Ekle
   disable_history_capture: Geçmiş Yakalamayı Devre Dışı Bırak
@@ -170,6 +179,7 @@ tr:
   quick_paste_title: "PasteBar Hızlı Yapıştır"
 
 zhTW:
+  linux_copied_only: "已複製。請按 Ctrl+V 貼上。"
   add_first_item_here: 在此新增第一個項目
   disable_history_capture: 停用歷史記錄擷取
   enable_history_capture: 啟用歷史記錄擷取
@@ -188,6 +198,7 @@ zhTW:
   open_quick_paste: "開啟快速貼上"
   quick_paste_title: "PasteBar 快速貼上"
 nl:
+  linux_copied_only: "Gekopieerd. Druk op Ctrl+V om te plakken."
   add_first_item_here: "Voeg hier het eerste item toe"
   disable_history_capture: "Geschiedenisvastlegging uitschakelen"
   enable_history_capture: "Geschiedenisvastlegging inschakelen"
@@ -206,6 +217,7 @@ nl:
   open_quick_paste: "Snel plakken openen"
   quick_paste_title: "PasteBar Snel plakken"
 ptBR:
+  linux_copied_only: "Copiado. Pressione Ctrl+V para colar."
   add_first_item_here: "Adicionar Primeiro Item Aqui"
   disable_history_capture: "Desativar Captura de Histórico"
   enable_history_capture: "Ativar Captura de Histórico"
@@ -224,6 +236,7 @@ ptBR:
   open_quick_paste: "Abrir Colagem Rápida"
   quick_paste_title: "PasteBar Colagem Rápida"
 id:
+  linux_copied_only: "Disalin. Tekan Ctrl+V untuk menempelkan."
   add_first_item_here: "Tambahkan item pertama di sini"
   disable_history_capture: "Nonaktifkan perekaman riwayat"
   enable_history_capture: "Aktifkan perekaman riwayat"
@@ -242,6 +255,7 @@ id:
   open_quick_paste: "Buka Tempel Cepat"
   quick_paste_title: "PasteBar Tempel Cepat"
 ja:
+  linux_copied_only: "コピーしました。Ctrl+V で貼り付けてください。"
   add_first_item_here: "最初のアイテムをここに追加"
   disable_history_capture: "履歴の監視を無効にする"
   enable_history_capture: "履歴の監視を有効にする"

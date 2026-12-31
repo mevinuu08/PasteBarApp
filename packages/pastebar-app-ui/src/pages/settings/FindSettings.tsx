@@ -39,7 +39,7 @@ function Marked({ text, query }: { text: string; query: string }) {
 export function FindSettings() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const { isWindows, isMacOSX } = useAtomValue(uiStoreAtom)
+  const { isWindows, isMacOSX, isLinux } = useAtomValue(uiStoreAtom)
   const { isHistoryEnabled, isHistoryDetectLanguageEnabled } =
     useAtomValue(settingsStoreAtom)
 
@@ -56,9 +56,11 @@ export function FindSettings() {
   const search = useMemo(
     () =>
       isOpen
-        ? createSettingsSearch(isWindows ? 'windows' : isMacOSX ? 'macos' : undefined)
+        ? createSettingsSearch(
+            isLinux ? undefined : isWindows ? 'windows' : isMacOSX ? 'macos' : undefined
+          )
         : undefined,
-    [isOpen, i18n.language, isWindows, isMacOSX]
+    [isOpen, i18n.language, isWindows, isMacOSX, isLinux]
   )
   const pages = useMemo(
     () => search?.(query, { isHistoryEnabled, isHistoryDetectLanguageEnabled }) ?? [],

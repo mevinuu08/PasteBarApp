@@ -18,6 +18,7 @@ import {
   openActionConfirmModal,
   openAddSelectedTextModal,
   openContactUsFormModal,
+  openLinuxPastePermissionModal,
   openOnBoardingTourName,
   openOSXSystemPermissionsModal,
   openProtectedContentModal,
@@ -58,6 +59,7 @@ import ToolTip from '~/components/atoms/tooltip'
 import ModalAboutPasteBar from '~/components/organisms/modals/about-pastebar-modal'
 import ModalConfirmationAddSelectedTextAs from '~/components/organisms/modals/add-selected-text-as-modal'
 import ModalContactSupportForm from '~/components/organisms/modals/contact-support-form'
+import ModalLinuxPastePermission from '~/components/organisms/modals/linux-paste-permission-modal'
 import ModalLockScreenConfirmationWithPasscodeOrPassword from '~/components/organisms/modals/lock-screen-confirmation-modal'
 import ModalOSXSystemPermissions from '~/components/organisms/modals/system-permissions-osx-modal'
 import { Box, Button, Flex, Text } from '~/components/ui'
@@ -627,6 +629,14 @@ const Container: React.ForwardRefRenderFunction<HTMLDivElement, MainContainerPro
           open
           onClose={() => {
             openOSXSystemPermissionsModal.value = false
+          }}
+        />
+      )}
+      {openLinuxPastePermissionModal.value && (
+        <ModalLinuxPastePermission
+          open
+          onClose={() => {
+            openLinuxPastePermissionModal.value = false
           }}
         />
       )}

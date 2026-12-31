@@ -5,6 +5,7 @@
 //! ```
 
 mod errors;
+#[cfg(target_os = "linux")]
 mod linux;
 mod macos;
 mod utils;

@@ -1,6 +1,5 @@
 //! Commands about PasteBar itself: start, settings, autostart and permissions.
 
-use std::env::current_exe;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -69,7 +68,10 @@ pub fn update_setting(app_handle: AppHandle, setting: Setting) -> Result<String,
 
 /// A test build with another name has an entry of its own.
 fn auto_launch(app_handle: &AppHandle) -> AutoLaunch {
-  let current_exe = current_exe().unwrap();
+  #[cfg(not(target_os = "linux"))]
+  let current_exe = std::env::current_exe().unwrap();
+  #[cfg(target_os = "linux")]
+  let current_exe = crate::linux::program_path().unwrap();
 
   AutoLaunchBuilder::new()
     .set_app_name(&app_handle.package_info().name)
@@ -201,7 +203,12 @@ pub fn can_press_keys(app: &AppHandle) -> bool {
     return false;
   }
 
-  #[cfg(not(target_os = "macos"))]
+  #[cfg(target_os = "linux")]
+  if !crate::linux::can_press_keys(app) {
+    return false;
+  }
+
+  #[cfg(target_os = "windows")]
   let _ = app;
 
   true
@@ -254,7 +261,7 @@ pub fn check_osx_accessibility_preferences() -> bool {
     macos_accessibility_client::accessibility::application_is_trusted()
   }
 
-  #[cfg(target_os = "windows")]
+  #[cfg(not(target_os = "macos"))]
   {
     true
   }

@@ -212,7 +212,7 @@ fn build_system_tray_menu(
     is_app_locked,
   );
 
-  #[cfg(target_os = "macos")]
+  #[cfg(not(target_os = "windows"))]
   {
     add_open_items(&mut menu, is_app_locked, is_split);
     if let Some(history_entry) = &history_entry {
@@ -297,7 +297,7 @@ fn add_open_items(menu: &mut Vec<MenuEntry>, is_app_locked: bool, is_split: bool
   };
 
   // Open PasteBar is nearest to the tray icon, which is below the menu on Windows and above it
-  // on macOS
+  // on macOS and GNOME
   if cfg!(target_os = "windows") {
     menu.extend([quick_paste, open]);
   } else {

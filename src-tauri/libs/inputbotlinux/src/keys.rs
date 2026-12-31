@@ -9,6 +9,10 @@ pub const CONTROL: Key = Key {
   keysym: 0xffe3,
   code: 29,
 };
+pub const SHIFT: Key = Key {
+  keysym: 0xffe1,
+  code: 42,
+};
 pub const V: Key = Key {
   keysym: 0x76,
   code: 47,

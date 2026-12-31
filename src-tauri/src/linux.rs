@@ -279,14 +279,16 @@ fn read_clipboard_as(name: &str) -> Result<Option<Vec<u8>>, Box<dyn std::error::
   Ok(None)
 }
 
-/// Whether keys can be pressed in other apps. If not, PasteBar asks for the permission, but only once until
-/// its next start. After a "no", and where a desktop has no way at all, the user sees that Ctrl+V pastes.
-pub fn can_press_keys(app: &AppHandle) -> bool {
-  static HAS_ASKED: AtomicBool = AtomicBool::new(false);
+/// The user said "no", or closed the question. PasteBar asks again after its next start.
+static IS_PASTE_DECLINED: AtomicBool = AtomicBool::new(false);
 
+/// Whether keys can be pressed in other apps. If not, PasteBar asks for the permission, each time until the
+/// user answers: the question can open behind another window, or be missed. After a "no", and where a
+/// desktop has no way at all, the user sees that Ctrl+V pastes.
+pub fn can_press_keys(app: &AppHandle) -> bool {
   match inputbot::access() {
     inputbot::Access::Allowed => true,
-    inputbot::Access::NotAsked if !HAS_ASKED.swap(true, Ordering::SeqCst) => {
+    inputbot::Access::NotAsked if !IS_PASTE_DECLINED.load(Ordering::SeqCst) => {
       app_windows::spawn_open(app, OpenWindows::MAIN);
       if let Err(e) = app.emit_to("main", "linux-paste-permission", ()) {
         eprintln!("Failed to show the dialog for the paste permission: {}", e);
@@ -348,7 +350,14 @@ pub fn get_paste_permission() -> &'static str {
 /// The desktop shows its dialog, and this waits for the answer.
 #[tauri::command(async)]
 pub fn ask_paste_permission(app_handle: AppHandle) -> &'static str {
-  name(inputbot::ask_for_access(open_main_window(&app_handle)))
+  let access = inputbot::ask_for_access(open_main_window(&app_handle));
+  IS_PASTE_DECLINED.store(access != inputbot::Access::Allowed, Ordering::SeqCst);
+  name(access)
+}
+
+#[tauri::command]
+pub fn decline_paste_permission() {
+  IS_PASTE_DECLINED.store(true, Ordering::SeqCst);
 }
 
 fn name(access: inputbot::Access) -> &'static str {

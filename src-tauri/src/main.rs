@@ -288,6 +288,8 @@ fn main() {
       linux::get_paste_permission,
       #[cfg(target_os = "linux")]
       linux::ask_paste_permission,
+      #[cfg(target_os = "linux")]
+      linux::decline_paste_permission,
       app_commands::open_path_or_app,
       app_commands::autostart,
       app_commands::is_autostart_enabled,

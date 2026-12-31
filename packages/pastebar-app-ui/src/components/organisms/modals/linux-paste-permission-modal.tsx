@@ -110,6 +110,14 @@ export default function ModalLinuxPastePermission({ open, onClose }: Props) {
     setStep(answer === 'allowed' ? 'allowed' : 'declined')
   }
 
+  // Closed without an answer is a no. Otherwise PasteBar asks again at the next paste.
+  const close = () => {
+    if (step === 'explain') {
+      invoke('decline_paste_permission').catch(console.error)
+    }
+    onClose()
+  }
+
   // Also before, because the window of the desktop covers this one
   const howToAllow = t(
     'In the window that opens, turn on the switch, then choose Share or Allow.',
@@ -131,9 +139,9 @@ export default function ModalLinuxPastePermission({ open, onClose }: Props) {
   }[step]
 
   return (
-    <Modal open={open} handleClose={onClose} isLargeModal>
+    <Modal open={open} handleClose={close} isLargeModal>
       <Modal.Body className="dark:bg-green-950/30 bg-green-50/30 relative max-w-[520px]">
-        <Modal.Header handleClose={onClose}>
+        <Modal.Header handleClose={close}>
           <h1 className="font-semibold text-center w-full">
             {t('Let PasteBar paste for you', { ns: 'common2' })}
           </h1>
@@ -167,7 +175,7 @@ export default function ModalLinuxPastePermission({ open, onClose }: Props) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={onClose}
+                  onClick={close}
                   className="hover:bg-slate-200 dark:hover:bg-slate-900 h-10 px-6"
                 >
                   {t('Not now', { ns: 'common2' })}
@@ -177,7 +185,7 @@ export default function ModalLinuxPastePermission({ open, onClose }: Props) {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onClose}
+                onClick={close}
                 className="hover:bg-slate-200 dark:hover:bg-slate-900 h-10 px-6"
               >
                 {t('Close', { ns: 'common' })}
